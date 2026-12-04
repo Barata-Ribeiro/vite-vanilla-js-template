@@ -25,6 +25,9 @@ export default defineConfig({
   ]),
   root: __dirname,
   publicDir: resolve(__dirname, 'public'),
+  // Serve existing HTML pages first and fall back to index.html for client-side routes.
+  // Use 'mpa' for separate HTML pages without a client-side fallback.
+  appType: 'spa',
   build: {
     outDir: 'dist',
     target: 'esnext',
@@ -33,6 +36,8 @@ export default defineConfig({
     rolldownOptions: {
       input: {
         main: resolve(__dirname, 'index.html'),
+        // Add one entry per additional HTML page. Import your router from main.js.
+        // contact: resolve(__dirname, 'contact/index.html'),
       },
       output: {
         entryFileNames: '[hash].js',
