@@ -4,6 +4,7 @@ import '../styles/style.css';
 import viteLogo from '../assets/images/vite.svg';
 import javascriptLogo from '../assets/images/javascript.svg';
 import heroImg from '../assets/images/hero.png';
+import { setupCounter } from './counter.js';
 
 const dependencies = [
   'Vite',
@@ -40,17 +41,6 @@ document.querySelector('#app').innerHTML = `
     </p>
   </div>
 `;
-
-const setupCounter = (element) => {
-  let counter = 0;
-  const counterElement = element;
-  const setCounter = (count) => {
-    counter = count;
-    counterElement.innerHTML = `Count is ${counter}`;
-  };
-  element.addEventListener('click', () => setCounter(counter + 1));
-  setCounter(0);
-};
 
 setupCounter(document.querySelector('#counter'));
 
