@@ -2,6 +2,16 @@
   "name": "vite-vanilla-js-template",
   "description": "ViteJS starter template for vanilla JavaScript with some basic dependencies.",
   "version": "3.0.0",
+  "bugs": {
+    "url": "https://github.com/Barata-Ribeiro/MediCore/issues",
+    "email": "jmj@barataribeiro.com"
+  },
+  "author": {
+    "name": "João Mendes Jorge Barata Ribeiro",
+    "email": "jmj@barataribeiro.com",
+    "url": "https://barataribeiro.com/"
+  },
+  "license": "MIT",
   "type": "module",
   "keywords": [
     "vanilla",
@@ -24,14 +34,18 @@
     "lint": "vp lint ./",
     "lint:fix": "vp lint --fix ./",
     "format": "vp fmt \"./**/*.{js,jsx,json,css}\"",
+    "format:write": "vp fmt --write \"./**/*.{js,jsx,json,css}\"",
+    "check": "vp check",
+    "check:fix": "vp check --fix",
     "build": "vp build",
     "preview": "vp preview --open",
     "buildpreview": "vp build && vp preview --open",
+    "test": "vp test",
     "prepare": "vp config"
   },
   "devDependencies": {
     "autoprefixer": "^10.7.1",
-    "globals": "^17.14.0",
+    "globals": "^17.15.0",
     "postcss": "^8.5.34",
     "postcss-nesting": "^14.0.3",
     "vite": "catalog:",

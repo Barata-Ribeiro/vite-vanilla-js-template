@@ -28,7 +28,7 @@ importers:
         specifier: ^10.7.1
         version: 10.7.1(postcss@8.5.34)
       globals:
-        specifier: ^17.14.0
+        specifier: ^17.15.0
         version: 17.15.0
       postcss:
         specifier: ^8.5.34
