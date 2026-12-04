@@ -1,130 +1,104 @@
 # Vite Vanilla JS Template
 
-![screenshot](/public/screenshot.png)
+![Vite+ vanilla JavaScript template screenshot](public/screenshot.png)
 
-Initially built for personal use, I created this template for starting a new project with Vite.js and Vanilla Javascript. It is already set up with standard development tools like ESLint and Prettier for easy code formatting and linting, with Vite for a robust, modern build process.
+Initially built for personal use, I created this template for starting a new project with Vite.js and Vanilla Javascript. Now, it serves as a starter for vanilla JavaScript projects using Vite+. The `vp` CLI runs Vite for development, Rolldown for production builds, Oxlint for linting and type checks, Oxfmt for formatting, and Vitest for tests. PostCSS handles nesting and vendor prefixes through `postcss-nesting` and Autoprefixer. The starter imports `the-new-css-reset` before its own styles.
 
-## Dependencies
+## Getting Started
 
-This template uses the following dependencies:
-
-- **[Vite](https://vitejs.dev/):** A next-generation frontend build tool that offers a fast dev server and optimized builds.
-- **[ESLint](https://eslint.org/):** An open-source JavaScript linting utility that helps maintain a consistent code style.
-- **[Prettier](https://prettier.io/):** An opinionated code formatter that enforces a consistent style across your project.
-- **[@eslint/js](https://www.npmjs.com/package/@eslint/js) and [eslint-config-prettier](https://www.npmjs.com/package/eslint-config-prettier):** The official ESLint recommended config via `@eslint/js` (used with ESLint v9) and a Prettier-compatible config that disables stylistic rules which might conflict with Prettier.
-
-- **[eslint-plugin-import](https://www.npmjs.com/package/eslint-plugin-import) and [eslint-plugin-prettier](https://www.npmjs.com/package/eslint-plugin-prettier):** ESLint plugins that enforce ES2015+ import/export syntax and integrate Prettier with ESLint.
-- **[autoprefixer](https://www.npmjs.com/package/autoprefixer) and [postcss](https://postcss.org/):** Autoprefixer automatically adds vendor prefixes to CSS, while PostCSS provides a way to transform CSS with JavaScript.
-- **[cssnano](https://cssnano.github.io/cssnano/):** A tool that helps to compress and optimize CSS files.
-- **[postcss-nesting](https://www.npmjs.com/package/postcss-nesting):** A PostCSS plugin that allows you to use modern CSS Nesting in your stylesheets.
-- **[vite-plugin-eslint](https://www.npmjs.com/package/vite-plugin-eslint):** Integrates ESLint into the Vite build process for on-the-fly linting.
-- **[the-new-css-reset](https://elad2412.github.io/the-new-css-reset/):** A modern, CSS reset for your styles.
-
-## Cloning
-
-1. To start using this template, clone the repository with this command:
+Install the `vp` CLI for your platform. [Vite+ installation guide](https://viteplus.dev/guide/)
 
 ```bash
 git clone https://github.com/Barata-Ribeiro/vite-vanilla-js-template.git
-```
-
-2. Then proceed to the folder and install dependencies:
-
-```bash
 cd vite-vanilla-js-template
-npm install --legacy-peer-deps
-# Until some deps are properly updated to work with eslint 10, use the --legacy-peer-deps flag to avoid dependency conflicts. Remove this flag once all dependencies are updated to work with eslint 10.
+vp install
+vp run dev
 ```
 
-**or**
+You can also use **Use this template** on GitHub to start a repository with its own history. After cloning your new repository, run the same install and dev commands.
 
-```bash
-npm install -g degit # if you don't have degit installed...
+When adapting the starter, update the project details in `package.json` and the title, favicon, and social metadata in `index.html`. Replace the demo in `src/js/main.js` and `src/styles/style.css` with your app, and swap out the demo images and screenshot. Keep the reset import before your stylesheet if you want to use the included reset.
 
-#degit documentation at: https://github.com/Rich-Harris/degit
+## Commands
+
+| Command               | What it does                                                     |
+| --------------------- | ---------------------------------------------------------------- |
+| `vp install`          | Installs dependencies using the pnpm catalog and lockfile.       |
+| `vp run dev`          | Starts the dev server with network access and opens the browser. |
+| `vp check`            | Checks formatting, lint rules, and types.                        |
+| `vp run lint`         | Checks the project with Oxlint.                                  |
+| `vp run lint:fix`     | Applies available Oxlint fixes.                                  |
+| `vp run format`       | Formats JavaScript, JSON, and CSS with Oxfmt.                    |
+| `vp test`             | Runs the Vitest suite once.                                      |
+| `vp test watch`       | Reruns tests as files change.                                    |
+| `vp run build`        | Builds the site into `dist/`.                                    |
+| `vp run preview`      | Serves an existing build locally and opens the browser.          |
+| `vp run buildpreview` | Builds the site and starts the local preview.                    |
+
+`vp run <name>` runs the script from `package.json`. Built-in commands such as `vp dev` use their own defaults. The pre-commit hook uses `vp staged` to run `vp check --fix` on staged files. The template also includes VS Code settings for Oxc and recommends the Vite+ extension pack.
+
+## Routing
+
+### JavaScript routes
+
+For URLs such as `/products/42`, put your router in a module such as `src/js/router.js` and import it from `src/js/main.js`. Keep `index.html` as the entry for these routes. The router can render the initial view from `location.pathname`, update the URL with `history.pushState()` when navigating within the app, and handle `popstate` for Back and Forward. [MDN History API guide](https://developer.mozilla.org/en-US/docs/Web/API/History_API/Working_with_the_History_API)
+
+The template sets `appType: 'spa'` in `vite.config.js`, so dev and preview serve existing HTML pages and use `index.html` as a fallback for client-side routes. In production, configure your host to serve existing files and HTML pages first, then rewrite client-side route requests to `index.html`. This lets bookmarked URLs and page refreshes load the router. If you deploy under a subpath, set Vite's `base` and use the same prefix in your router and host rules. [Vite configuration reference](https://vite.dev/config/shared-options.html#apptype)
+
+### Multiple HTML entry points
+
+To give a page its own HTML document, create a file such as `contact/index.html` and add it alongside the main entry in `build.rolldownOptions.input`.
+
+```js
+input: {
+  main: resolve(__dirname, 'index.html'),
+  contact: resolve(__dirname, 'contact/index.html'),
+},
 ```
 
-1. Use 'degit' to create a folder project using this template:
+With that entry, `/contact/` serves its own document and the build emits `dist/contact/index.html`. You can combine these entries with JavaScript routes by keeping `appType: 'spa'`. For a site consisting entirely of separate HTML pages, set `appType: 'mpa'` to turn off the fallback. [Vite multi-page build guide](https://vite.dev/guide/build#multi-page-app)
 
-```bash
-degit Barata-Ribeiro/vite-vanilla-js-template your-project-name
-```
+## Tests
 
-2. Then proceed to the folder and install dependencies:
-
-```bash
-cd your-project-name
-npm install --legacy-peer-deps
-# Until some deps are properly updated to work with eslint 10, use the --legacy-peer-deps flag to avoid dependency conflicts. Remove this flag once all dependencies are updated to work with eslint 10.
-```
-
-## Post-Cloning Steps
-
-After cloning the template, make sure to clean up and update the following:
-
-1. Remove the .git directory and run `git init` to clean the commit history.
-2. Clean up the README.md file.
-3. Adapt the LICENSE file to your project.
-4. Delete `public/vite.svg`, `public/screenshot`, `src/assets/images/javascript.svg`, and `src/assets/images/vite.svg`.
-5. Delete the content from `src/styles/style.css`.
-6. In the `src/js/main.js` file, leave only these import statements: `import "../../styles/style.css";` and `import "the-new-css-reset/css/reset.css";`.
-7. Adapt the `package.json` file with your project's own information.
-8. Delete the .github folder.
-
-## Scripts
-
-Use the following scripts for your development workflow:
-
-```bash
-# Start the development server
-npm run dev
-
-# Checks your code for any linting errors
-npm run lint
-
-# Tries to automatically fix any linting errors present in your code
-npm run lint:fix
-
-# Formats your code in a consistent, predefined style using Prettier
-npm run format
-
-# Build for production
-npm run build
-
-# Preview the build
-npm run preview
-
-# Build and preview the project
-npm run buildpreview
-```
+[`tests/counter.test.js`](tests/counter.test.js) checks that the starter button displays zero and increments on each click. It runs in Node and imports `test` and `expect` from `vite-plus/test`, the Vitest API bundled with Vite+. Use `vp test tests/counter.test.js` to run just this example. [Vite+ testing guide](https://viteplus.dev/guide/test)
 
 ## Folder Structure
 
-This is the structure of the project:
-
-```plaintext
-/
-├── .github                 # Github actions and workflows
-├── node_modules            # Node.js dependencies for the project.
-├── public                  # Public assets and resources
-├── src                     # Source code
-│   ├── assets              # General assets for your project
-│   │   ├── images          # Store your images here
-│   ├── js                  # Javascript files of your project
-│   ├── styles              # CSS styles for your project
-├── .editorconfig           # Configuration for the EditorConfig plugin
-├── eslint.config.js       # Configuration for ESLint (using the new Flat Config API)
-├── .gitignore              # Files and folders to be ignored by Git
-├── .prettierignore         # Files to be ignored by Prettier
-├── .prettierrc             # Configuration for Prettier
-├── index.html              # The HTML file for your project
-├── LICENSE                 # The license for your project
-├── package-lock.json       # Lockfile for your project's dependencies
-├── package.json            # Defines your project and its dependencies
-├── postcss.config.cjs      # Configuration for PostCSS
-├── README.md               # This file
-├── vite.config.js          # Configuration for Vite
+```text
+.
+├── .github/
+│   └── dependabot.yml        # Dependency update settings
+├── .vite-hooks/
+│   └── pre-commit           # Checks staged files
+├── .vscode/
+│   ├── extensions.json      # Vite+ extension recommendation
+│   └── settings.json        # Oxc editor settings
+├── public/
+│   ├── favicon.svg
+│   └── screenshot.png
+├── src/
+│   ├── assets/
+│   │   └── images/          # Demo images imported by the app
+│   ├── js/
+│   │   ├── counter.js       # Demo counter behavior
+│   │   └── main.js          # Browser entry module
+│   └── styles/
+│       └── style.css
+├── tests/
+│   └── counter.test.js       # Vitest example
+├── .editorconfig
+├── .gitignore
+├── index.html               # Main HTML entry
+├── LICENSE
+├── package.json             # Dependencies and package scripts
+├── pnpm-lock.yaml           # Locked dependency versions
+├── pnpm-workspace.yaml      # pnpm dependency catalog and overrides
+├── postcss.config.cjs
+├── README.md
+└── vite.config.js           # Build, routing, lint, format, and staged checks
 ```
+
+`vp install` creates `node_modules/`, and `vp run build` creates `dist/`.
 
 ## License
 
