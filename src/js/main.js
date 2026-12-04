@@ -4,28 +4,28 @@ import '../styles/style.css';
 import viteLogo from '../assets/images/vite.svg';
 import javascriptLogo from '../assets/images/javascript.svg';
 import heroImg from '../assets/images/hero.png';
+import { setupCounter } from './counter.js';
 
 const dependencies = [
-  'ESlint',
-  'Prettier',
+  'Vite',
+  'Vite+',
   'PostCSS',
   'PostCSS Nesting',
   'Autoprefixer',
-  'CSS Nano',
   'CSS Reset',
 ];
 
 document.querySelector('#app').innerHTML = `
   <div>
     <div id="center">
-      <a class="hero" href="https://vitejs.dev" target="_blank">
+      <a class="hero" href="https://viteplus.dev/" target="_blank" rel="noopener noreferrer">
         <img src="${heroImg}" class="base" width="170" height="179">
         <img src="${javascriptLogo}" class="framework" alt="JavaScript logo"/>
         <img src="${viteLogo}" class="vite" alt="Vite logo" />
       </a>
     </div>
 
-    <h1>Vanilla Vite!</h1>
+    <h1>Vanilla Vite+!</h1>
     <h2>Template by <cite><a class="author" href="https://github.com/Barata-Ribeiro" target="_blank" rel="noopener noreferrer">Barata-Ribeiro</a></cite></h2>
     
     <div class="card">
@@ -37,21 +37,10 @@ document.querySelector('#app').innerHTML = `
     </div>
 
     <p class="read-the-docs">
-      Click on the Vite logo to learn more about Vite.js.
+      Click on the Vite logo to learn more about Vite+ (Vite.js)
     </p>
   </div>
 `;
-
-const setupCounter = (element) => {
-  let counter = 0;
-  const counterElement = element;
-  const setCounter = (count) => {
-    counter = count;
-    counterElement.innerHTML = `count is ${counter}`;
-  };
-  element.addEventListener('click', () => setCounter(counter + 1));
-  setCounter(0);
-};
 
 setupCounter(document.querySelector('#counter'));
 

@@ -1,48 +1,109 @@
-import { resolve, dirname } from 'node:path';
+import { defineConfig, lazyPlugins } from 'vite-plus';
+import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import eslint from 'vite-plugin-eslint2';
-import { defineConfig } from 'vite';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
+const IGNORE_PATTERNS = [
+  'dist/**/*',
+  'build/**/*',
+  'node_modules/*',
+  '.agents/**/*',
+  '.claude/**/*',
+  '.aiassistant/**/*',
+  '.cursor/**/*',
+  '.junie/**/*',
+];
+
 export default defineConfig({
-  publicDir: 'public',
-  root: './',
+  staged: {
+    '*': 'vp check --fix',
+  },
+  plugins: lazyPlugins(() => [
+    // Add your plugins here
+    // Example: tailwindcss(),
+  ]),
+  root: __dirname,
+  publicDir: resolve(__dirname, 'public'),
+  // Serve existing HTML pages first and fall back to index.html for client-side routes.
+  // Use 'mpa' for separate HTML pages without a client-side fallback.
+  appType: 'spa',
   build: {
     outDir: 'dist',
+    target: 'esnext',
+    minify: 'oxc',
+    chunkSizeWarningLimit: 1000,
     rolldownOptions: {
       input: {
         main: resolve(__dirname, 'index.html'),
+        // Add one entry per additional HTML page. Import your router from main.js.
+        // contact: resolve(__dirname, 'contact/index.html'),
       },
       output: {
-        manualChunks(id) {
-          if (id.includes('node_modules')) {
-            const modulePath = id.split('node_modules/')[1];
-
-            const topLevelFolder = modulePath?.split('/')[0];
-
-            if (!topLevelFolder) {
-              const scopedPackageName = modulePath?.split('/')[1];
-              return scopedPackageName?.split('@')[
-                scopedPackageName.startsWith('@') ? 1 : 0
-              ];
-            }
-
-            return topLevelFolder;
-          }
-
-          return null;
-        },
+        entryFileNames: '[hash].js',
+        chunkFileNames: '[hash].js',
+        assetFileNames: '[hash].[ext]',
         minify: true,
       },
     },
+    cssCodeSplit: true,
+    sourcemap: false,
+    assetsInlineLimit: 4096,
   },
-  plugins: [
-    eslint({
-      cache: false,
-      fix: true,
-      include: ['src/**/*.js', 'src/**/*.mjs', 'src/**/*.cjs', 'src/**/*.ts'],
-      exclude: ['node_modules', 'dist', 'build'],
-    }),
-  ],
+  server: {
+    port: 5173,
+    watch: {
+      usePolling: false,
+      ignored: [
+        '**/dist/**',
+        '**/build/**',
+        '**/node_modules/**',
+        '**/.agents/**',
+        '**/.claude/**',
+        '**/.aiassistant/**',
+        '**/.cursor/**',
+        '**/.junie/**',
+      ],
+    },
+  },
+  lint: {
+    jsPlugins: [{ name: 'vite-plus', specifier: 'vite-plus/oxlint-plugin' }],
+    ignorePatterns: IGNORE_PATTERNS,
+    rules: {
+      'vite-plus/prefer-vite-plus-imports': 'error',
+      'typescript/consistent-type-imports': [
+        'error',
+        {
+          disallowTypeAnnotations: true,
+          fixStyle: 'separate-type-imports',
+          prefer: 'type-imports',
+        },
+      ],
+    },
+    overrides: [
+      {
+        files: ['**/*.cjs'],
+        env: {
+          node: true,
+        },
+      },
+    ],
+    options: {
+      typeAware: true,
+      typeCheck: true,
+    },
+  },
+  fmt: {
+    printWidth: 80,
+    tabWidth: 2,
+    singleQuote: true,
+    trailingComma: 'all',
+    arrowParens: 'always',
+    bracketSpacing: true,
+    useTabs: false,
+    endOfLine: 'lf',
+    semi: true,
+    sortPackageJson: false,
+    ignorePatterns: IGNORE_PATTERNS,
+  },
 });
