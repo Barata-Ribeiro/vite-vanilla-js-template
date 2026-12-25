@@ -45,7 +45,7 @@
   },
   "devDependencies": {
     "autoprefixer": "^10.7.1",
-    "globals": "^17.15.0",
+    "globals": "^17.15.1",
     "postcss": "^8.5.35",
     "postcss-nesting": "^14.0.3",
     "vite": "catalog:",
